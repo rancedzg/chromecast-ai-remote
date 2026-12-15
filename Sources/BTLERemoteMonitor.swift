@@ -137,6 +137,13 @@ final class BTLERemoteMonitor {
         downTimestamp = Date()
         longPressFired = false
 
+        // If this is the second press of a double-tap, cancel the pending single-tap timeout
+        // so holding the second press slightly never expires the double-tap window.
+        if doubleTapEnabledButtons.contains(button), pendingSingleTapButton == button {
+            pendingSingleTapTimer?.invalidate()
+            pendingSingleTapTimer = nil
+        }
+
         // Repeatable buttons (Volume +/- and D-pad Up/Down) fire immediately + repeat while held
         if repeatableButtons.contains(button) {
             onButtonEvent?(button, .shortPress)
@@ -183,7 +190,7 @@ final class BTLERemoteMonitor {
             } else {
                 pendingSingleTapTimer?.invalidate()
                 pendingSingleTapButton = button
-                pendingSingleTapTimer = Timer.scheduledTimer(withTimeInterval: 0.28, repeats: false) { [weak self] _ in
+                pendingSingleTapTimer = Timer.scheduledTimer(withTimeInterval: 0.38, repeats: false) { [weak self] _ in
                     guard let self = self, self.pendingSingleTapButton == button else { return }
                     self.pendingSingleTapButton = nil
                     self.pendingSingleTapTimer = nil

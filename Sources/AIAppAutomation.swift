@@ -259,12 +259,13 @@ final class AIAppAutomation {
             if let win = mainWindow(of: .antigravity),
                let btn = findElement(in: win, reverseOrder: false, matching: { role, title, desc, _ in
                    role == "AXButton" && (desc.localizedCaseInsensitiveContains("new conversation") ||
+                                          title.localizedCaseInsensitiveContains("new conversation") ||
                                           desc.localizedCaseInsensitiveContains("new chat") ||
                                           title.localizedCaseInsensitiveContains("new chat"))
                }) {
                 if pressElement(btn) { return }
             }
-            SystemController.sendKey(CGKeyCode(kVK_ANSI_L), modifiers: [.maskCommand, .maskShift])
+            SystemController.sendKey(CGKeyCode(kVK_ANSI_N), modifiers: [.maskCommand])
         }
     }
 
