@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>PayloadContent</key>
+    <array>
+        <dict>
+            <key>PayloadDisplayName</key>
+            <string>Bluetooth Logging (com.apple.bluetooth)</string>
+            <key>PayloadEnabled</key>
+            <true/>
+            <key>PayloadIdentifier</key>
+            <string>com.local.chromecast-ai-remote.logging.bluetooth</string>
+            <key>PayloadType</key>
+            <string>com.apple.system.logging</string>
+            <key>PayloadUUID</key>
+            <string>6D3CC8D2-7F96-4049-9507-759132F4B601</string>
+            <key>PayloadVersion</key>
+            <integer>1</integer>
+            <key>Subsystems</key>
+            <dict>
+                <key>com.apple.bluetooth</key>
+                <dict>
+                    <key>DEFAULT-OPTIONS</key>
+                    <dict>
+                        <key>Level</key>
+                        <dict>
+                            <key>Enable</key>
+                            <string>Debug</string>
+                        </dict>
+                        <key>Default-Privacy-Setting</key>
+                        <string>Public</string>
+                    </dict>
+                </dict>
+            </dict>
+        </dict>
+    </array>
+    <key>PayloadDescription</key>
+    <string>仅针对 com.apple.bluetooth 子系统开启未脱敏 Debug 日志，用于在 macOS 上捕获 Chromecast 遥控器（固件 26.6）被 BTLEServer 丢弃的短包按键事件。随时可在系统设置中一键移除。</string>
+    <key>PayloadDisplayName</key>
+    <string>Chromecast Remote Bluetooth Logging</string>
+    <key>PayloadIdentifier</key>
+    <string>com.local.chromecast-ai-remote.profile.bluetooth</string>
+    <key>PayloadRemovalDisallowed</key>
+    <false/>
+    <key>PayloadScope</key>
+    <string>System</string>
+    <key>PayloadType</key>
+    <string>Configuration</string>
+    <key>PayloadUUID</key>
+    <string>6D3CC8D2-7F96-4049-9507-759132F4B602</string>
+    <key>PayloadVersion</key>
+    <integer>1</integer>
+</dict>
+</plist>

@@ -1,0 +1,15 @@
+# Build artifacts
+ChromecastAIRemote.app/
+dist/
+*.zip
+*.dmg
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Local env / overrides
+.env
+.env.local
