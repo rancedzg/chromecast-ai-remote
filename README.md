@@ -6,6 +6,22 @@ Built with pure Swift + AppKit + CoreBluetooth + Accessibility APIs — **no ful
 
 ---
 
+## 🤔 Why Not a Standard Key Remapper?
+
+Most Chromecast remote setups on macOS rely on **generic key-remapping tools** (e.g., Karabiner-Elements, BetterTouchTool, or simple HID-to-shortcut mappers), which can only translate a button press into a fixed keyboard shortcut.
+
+**Chromecast AI Remote** is a native Swift application that directly drives macOS **Accessibility (`AXUIElement`)**, **Safari DOM/AppleScript**, **CoreBluetooth / BTLEServer**, and **native AppKit HUDs** in code. That unlocks workflows that static key remappers simply cannot do:
+
+| Capability | Traditional Key Remapper | Chromecast AI Remote (Code-Driven) |
+| :--- | :--- | :--- |
+| **Elements without shortcuts** | ❌ Cannot trigger | ✅ Inspects the live Accessibility tree (`AXUIElement`) — e.g., pressing **Input** in **Antigravity** directly locates and clicks the **usage/quota ring** to open usage details; also clicks `+` attachments, model/thinking selectors, and refocuses input boxes automatically |
+| **Firmware `26.6` support** | ❌ Most buttons silently dropped by macOS `BTLEServer` | ✅ Recovers 1-byte HID short reports directly from `com.apple.bluetooth` debug stream |
+| **Context & UI-state awareness** | ❌ Fixed per-app shortcut only | ✅ Full state machine: **Mute** stops TTS if speaking, closes HUDs/popovers, stops AI streaming if generating, or sends `Esc` + refocuses input; **WeChat** auto-switches between Conversation List and Chat Input layers |
+| **Safari browsing** | ❌ Only basic `⌘[` / `⌘]` or arrow keys | ✅ Injects a live DOM overlay for **Vim-style link selection** (`▲▼` ±1, `◀▶` ±5 with auto-scroll & lazy-load refresh) and renders a live **Tab Picker HUD** |
+| **Native HUDs & AI TTS** | ❌ No custom UI or content parsing | ✅ Native frosted-glass App Switcher (with multi-window cycling), live Gemini Conversation Picker, and automatic AI-reply extraction/cleaning (stripping thinking traces & URLs) for Edge TTS |
+
+---
+
 ## ✨ Highlights
 
 - **BLE Short-Packet Recovery (`26.6` firmware)**: Recovers 1-byte HID short reports dropped by macOS `BTLEServer` via a minimal `com.apple.bluetooth` logging profile (`profiles/BluetoothLogging.mobileconfig`).
