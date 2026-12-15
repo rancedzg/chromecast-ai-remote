@@ -73,21 +73,31 @@ final class RemoteCoordinator {
             SystemController.volumeDown()
             return
         case .mute:
-            if gesture == .longPress {
-                SystemController.toggleMute()
-                toastHUD.show("切换系统静音", symbol: "speaker.slash.fill")
-                return
-            }
-            // If TTS is currently reading aloud, short-press Mute stops it immediately!
+            // Dedicated audio control: stop active TTS if speaking, otherwise toggle macOS system mute
             if ttsPlayer.isActive {
                 ttsPlayer.stop()
                 toastHUD.show("⏹️ 已停止朗读", symbol: "stop.circle.fill")
                 return
             }
-            // Short-press Mute: universal Back / Cancel / Escape
+            if SystemController.isHammerspoonTTSActive() {
+                SystemController.triggerHammerspoonTTS(webpageMode: false)
+                toastHUD.show("⏹️ 已停止网页朗读", symbol: "stop.circle.fill")
+                return
+            }
+            SystemController.toggleMute()
+            toastHUD.show("切换系统静音", symbol: "speaker.slash.fill")
+            return
+        case .back:
+            // Universal Back / Cancel / Close HUD / Stop AI Generation / Safari Back
             if mode != .normal {
                 handleBackInActiveMode()
-            } else if let ai = TargetAIApp.from(bundleID: SystemController.frontmostBundleID()) {
+                return
+            }
+            let frontBundle = SystemController.frontmostBundleID()
+            if frontBundle == "com.apple.Safari" {
+                SafariAutomation.goBack()
+                toastHUD.show("Safari · 后退", symbol: "chevron.backward", duration: 1.0)
+            } else if let ai = TargetAIApp.from(bundleID: frontBundle) {
                 if AIAppAutomation.stopGenerating(in: ai) {
                     toastHUD.show("已停止 AI 生成", symbol: "stop.circle.fill")
                 } else {
@@ -213,8 +223,14 @@ final class RemoteCoordinator {
 
         switch button {
         case .up:
+            if gesture != .repeatTick {
+                SystemController.ensureCursorInsideFrontmostWindow()
+            }
             SystemController.scroll(deltaY: gesture == .repeatTick ? 95 : 140)
         case .down:
+            if gesture != .repeatTick {
+                SystemController.ensureCursorInsideFrontmostWindow()
+            }
             SystemController.scroll(deltaY: gesture == .repeatTick ? -95 : -140)
         case .left:
             if let ai = frontAI {
@@ -235,20 +251,6 @@ final class RemoteCoordinator {
             } else {
                 SystemController.sendKey(CGKeyCode(kVK_Return))
                 toastHUD.show("发送 / 确认", symbol: "return")
-            }
-        case .back:
-            if let ai = frontAI {
-                if AIAppAutomation.stopGenerating(in: ai) {
-                    toastHUD.show("已停止 AI 生成", symbol: "stop.circle.fill")
-                } else {
-                    SystemController.sendKey(CGKeyCode(kVK_Escape))
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
-                        AIAppAutomation.focusInputBox(in: ai)
-                    }
-                    toastHUD.show("已取消 · 聚焦输入框", symbol: "xmark.circle")
-                }
-            } else {
-                SystemController.sendKey(CGKeyCode(kVK_Escape))
             }
         default:
             break
@@ -392,7 +394,7 @@ final class RemoteCoordinator {
                 let ok = AIAppAutomation.openUsageView(in: .antigravity)
                 DispatchQueue.main.async {
                     if ok {
-                        self?.toastHUD.show("已呼出 Antigravity 用量详情 · 静音键关闭", symbol: "gauge.medium", duration: 2.0)
+                        self?.toastHUD.show("已呼出 Antigravity 用量详情 · 返回键关闭", symbol: "gauge.medium", duration: 2.0)
                     } else {
                         self?.mode = .normal
                         self?.toastHUD.show("未找到用量圆环按钮", symbol: "exclamationmark.triangle")
@@ -429,7 +431,7 @@ final class RemoteCoordinator {
         mode = .aiActionMenu(target)
         AIAppAutomation.prewarm(for: target)
         actionMenuHUD.update(
-            title: "\(target.displayName) 快捷控制  ·  ◀ ▶ 选择  ·  OK 执行  ·  静音键 取消",
+            title: "\(target.displayName) 快捷控制  ·  ◀ ▶ 选择  ·  OK 执行  ·  返回键 取消",
             options: currentMenuOptions,
             selectedIndex: menuSelectedIndex
         )
@@ -440,14 +442,14 @@ final class RemoteCoordinator {
         case .left, .up:
             menuSelectedIndex = (menuSelectedIndex - 1 + currentMenuOptions.count) % currentMenuOptions.count
             actionMenuHUD.update(
-                title: "\(target.displayName) 快捷控制  ·  ◀ ▶ 选择  ·  OK 执行  ·  静音键 取消",
+                title: "\(target.displayName) 快捷控制  ·  ◀ ▶ 选择  ·  OK 执行  ·  返回键 取消",
                 options: currentMenuOptions,
                 selectedIndex: menuSelectedIndex
             )
         case .right, .down:
             menuSelectedIndex = (menuSelectedIndex + 1) % currentMenuOptions.count
             actionMenuHUD.update(
-                title: "\(target.displayName) 快捷控制  ·  ◀ ▶ 选择  ·  OK 执行  ·  静音键 取消",
+                title: "\(target.displayName) 快捷控制  ·  ◀ ▶ 选择  ·  OK 执行  ·  返回键 取消",
                 options: currentMenuOptions,
                 selectedIndex: menuSelectedIndex
             )
@@ -494,10 +496,10 @@ final class RemoteCoordinator {
                         self.hoverSelectedIndex = 0
                         self.mode = .menuHoverNavigation(label: "选择可执行文件夹")
                         AIAppAutomation.hoverPoint(rows[0])
-                        self.toastHUD.show("▲ ▼ 选择文件夹 (\(rows.count) 项) · OK 确认 · 静音键取消", symbol: "folder.badge.plus", duration: 2.2)
+                        self.toastHUD.show("▲ ▼ 选择文件夹 (\(rows.count) 项) · OK 确认 · 返回键取消", symbol: "folder.badge.plus", duration: 2.2)
                     } else {
                         self.mode = .popoverNavigation(label: "选择可执行文件夹")
-                        self.toastHUD.show("已打开文件夹菜单 · 静音键取消", symbol: "folder.badge.plus", duration: 2.0)
+                        self.toastHUD.show("已打开文件夹菜单 · 返回键取消", symbol: "folder.badge.plus", duration: 2.0)
                     }
                 }
             }
@@ -507,7 +509,7 @@ final class RemoteCoordinator {
                 let ok = AIAppAutomation.openModelPicker(in: target)
                 DispatchQueue.main.async {
                     if ok {
-                        self?.toastHUD.show("方向键选择模型/思考程度 · OK 确认 · 静音键取消", symbol: "cpu.fill", duration: 2.0)
+                        self?.toastHUD.show("方向键选择模型/思考程度 · OK 确认 · 返回键取消", symbol: "cpu.fill", duration: 2.0)
                     } else {
                         self?.mode = .normal
                         self?.toastHUD.show("未找到模型选择按钮（请检查辅助功能权限）", symbol: "exclamationmark.triangle")
@@ -520,7 +522,7 @@ final class RemoteCoordinator {
                 let ok = AIAppAutomation.openAttachmentMenu(in: target)
                 DispatchQueue.main.async {
                     if ok {
-                        self?.toastHUD.show("方向键选择附件类型 · OK 确认 · 静音键取消", symbol: "plus.circle.fill", duration: 2.0)
+                        self?.toastHUD.show("方向键选择附件类型 · OK 确认 · 返回键取消", symbol: "plus.circle.fill", duration: 2.0)
                     } else {
                         self?.mode = .normal
                         self?.toastHUD.show("未找到添加附件按钮（请检查辅助功能权限）", symbol: "exclamationmark.triangle")
@@ -546,7 +548,7 @@ final class RemoteCoordinator {
                 conversationSelectedIndex = 0
                 mode = .conversationPicker(.gemini)
                 listPickerHUD.update(
-                    title: "Gemini 近期对话  ·  ▲ ▼ 选择  ·  OK 切换  ·  静音键取消",
+                    title: "Gemini 近期对话  ·  ▲ ▼ 选择  ·  OK 切换  ·  返回键取消",
                     items: conversationTitles,
                     selectedIndex: conversationSelectedIndex
                 )
@@ -700,7 +702,7 @@ final class RemoteCoordinator {
             DispatchQueue.global(qos: .userInteractive).async {
                 AIAppAutomation.focusWeChatInputBox()
             }
-            toastHUD.show("进入聊天 · 短按电源语音 · OK 发送 · 静音返回列表", symbol: "bubble.left.and.text.bubble.right.fill", duration: 2.2)
+            toastHUD.show("进入聊天 · 短按电源语音 · OK 发送 · 返回键回列表", symbol: "bubble.left.and.text.bubble.right.fill", duration: 2.2)
         case .left:
             SystemController.sendKey(CGKeyCode(kVK_ANSI_F), modifiers: [.maskCommand])
             toastHUD.show("微信 · 搜索会话", symbol: "magnifyingglass", duration: 1.4)
@@ -710,7 +712,7 @@ final class RemoteCoordinator {
             DispatchQueue.global(qos: .userInteractive).async {
                 AIAppAutomation.focusWeChatInputBox()
             }
-            toastHUD.show("进入聊天 · 短按电源语音 · OK 发送 · 静音返回列表", symbol: "bubble.left.and.text.bubble.right.fill", duration: 2.2)
+            toastHUD.show("进入聊天 · 短按电源语音 · OK 发送 · 返回键回列表", symbol: "bubble.left.and.text.bubble.right.fill", duration: 2.2)
         case .back:
             SystemController.sendKey(CGKeyCode(kVK_Escape))
         default:
@@ -769,7 +771,7 @@ final class RemoteCoordinator {
                 DispatchQueue.main.async {
                     if count > 0 {
                         self?.mode = .safariLinkNav
-                        self?.toastHUD.show("链接选择 (\(count) 个) · ▲▼ 逐个 · ◀▶ 跳5个 · OK 打开 · 静音退出", symbol: "link.circle.fill", duration: 2.2)
+                        self?.toastHUD.show("链接选择 (\(count) 个) · ▲▼ 逐个 · ◀▶ 跳5个 · OK 打开 · 返回键退出", symbol: "link.circle.fill", duration: 2.2)
                     } else if count == -1 {
                         self?.toastHUD.show("请在「系统设置 → 自动化」允许控制 Safari", symbol: "lock.shield.fill", duration: 3.0)
                     } else {
@@ -824,7 +826,7 @@ final class RemoteCoordinator {
         menuSelectedIndex = 0
         mode = .safariActionMenu
         actionMenuHUD.update(
-            title: "Safari 快捷控制  ·  ◀ ▶ 选择  ·  OK 执行  ·  静音键 取消",
+            title: "Safari 快捷控制  ·  ◀ ▶ 选择  ·  OK 执行  ·  返回键 取消",
             options: currentMenuOptions,
             selectedIndex: menuSelectedIndex
         )
@@ -835,14 +837,14 @@ final class RemoteCoordinator {
         case .left, .up:
             menuSelectedIndex = (menuSelectedIndex - 1 + currentMenuOptions.count) % currentMenuOptions.count
             actionMenuHUD.update(
-                title: "Safari 快捷控制  ·  ◀ ▶ 选择  ·  OK 执行  ·  静音键 取消",
+                title: "Safari 快捷控制  ·  ◀ ▶ 选择  ·  OK 执行  ·  返回键 取消",
                 options: currentMenuOptions,
                 selectedIndex: menuSelectedIndex
             )
         case .right, .down:
             menuSelectedIndex = (menuSelectedIndex + 1) % currentMenuOptions.count
             actionMenuHUD.update(
-                title: "Safari 快捷控制  ·  ◀ ▶ 选择  ·  OK 执行  ·  静音键 取消",
+                title: "Safari 快捷控制  ·  ◀ ▶ 选择  ·  OK 执行  ·  返回键 取消",
                 options: currentMenuOptions,
                 selectedIndex: menuSelectedIndex
             )
@@ -896,7 +898,7 @@ final class RemoteCoordinator {
                 self.safariTabSelectedIndex = min(activeIdx, titles.count - 1)
                 self.mode = .safariTabPicker
                 self.listPickerHUD.update(
-                    title: "Safari 标签页 (\(titles.count))  ·  ▲ ▼ 选择  ·  OK 切换  ·  静音键取消",
+                    title: "Safari 标签页 (\(titles.count))  ·  ▲ ▼ 选择  ·  OK 切换  ·  返回键取消",
                     items: self.safariTabTitles,
                     selectedIndex: self.safariTabSelectedIndex
                 )
@@ -910,14 +912,14 @@ final class RemoteCoordinator {
         case .up, .left:
             safariTabSelectedIndex = (safariTabSelectedIndex - 1 + safariTabTitles.count) % safariTabTitles.count
             listPickerHUD.update(
-                title: "Safari 标签页 (\(safariTabTitles.count))  ·  ▲ ▼ 选择  ·  OK 切换  ·  静音键取消",
+                title: "Safari 标签页 (\(safariTabTitles.count))  ·  ▲ ▼ 选择  ·  OK 切换  ·  返回键取消",
                 items: safariTabTitles,
                 selectedIndex: safariTabSelectedIndex
             )
         case .down, .right:
             safariTabSelectedIndex = (safariTabSelectedIndex + 1) % safariTabTitles.count
             listPickerHUD.update(
-                title: "Safari 标签页 (\(safariTabTitles.count))  ·  ▲ ▼ 选择  ·  OK 切换  ·  静音键取消",
+                title: "Safari 标签页 (\(safariTabTitles.count))  ·  ▲ ▼ 选择  ·  OK 切换  ·  返回键取消",
                 items: safariTabTitles,
                 selectedIndex: safariTabSelectedIndex
             )

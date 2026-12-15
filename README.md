@@ -18,7 +18,7 @@ Most Chromecast remote setups on macOS rely on **generic key-remapping tools** (
 | :--- | :--- | :--- |
 | **Elements without shortcuts** | ❌ Cannot trigger | ✅ Inspects the live Accessibility tree (`AXUIElement`) — e.g., pressing **Input** in **Antigravity** directly locates and clicks the **usage/quota ring** to open usage details; also clicks `+` attachments, model/thinking selectors, and refocuses input boxes automatically |
 | **Firmware `26.6` support** | ❌ Most buttons silently dropped by macOS `BTLEServer` | ✅ Recovers 1-byte HID short reports directly from `com.apple.bluetooth` debug stream |
-| **Context & UI-state awareness** | ❌ Fixed per-app shortcut only | ✅ Full state machine: **Mute** stops TTS if speaking, closes HUDs/popovers, stops AI streaming if generating, or sends `Esc` + refocuses input; **WeChat** auto-switches between Conversation List and Chat Input layers |
+| **Context & UI-state awareness** | ❌ Fixed per-app shortcut only | ✅ Full state machine: **Back** closes HUDs/popovers, stops AI streaming if generating, navigates back in Safari, or sends `Esc` + refocuses input; **Mute** is dedicated to audio (stops TTS if speaking, otherwise toggles system mute); **WeChat** auto-switches between Conversation List and Chat Input layers |
 | **Safari browsing** | ❌ Only basic `⌘[` / `⌘]` or arrow keys | ✅ Injects a live DOM overlay for **Vim-style link selection** (`▲▼` ±1, `◀▶` ±5 with auto-scroll & lazy-load refresh) and renders a live **Tab Picker HUD** |
 | **Native HUDs & AI TTS** | ❌ No custom UI or content parsing | ✅ Native frosted-glass App Switcher (with multi-window cycling), live Gemini Conversation Picker, and automatic AI-reply extraction/cleaning (stripping thinking traces & URLs) for Edge TTS |
 
@@ -99,8 +99,8 @@ Then install it in **System Settings → General → Device Management (Profiles
 | **Power (`⏻`)** | Short press | Toggle **Global Voice Input** (double-tap Left Option) |
 | **Power (`⏻`)** | Long press (~0.75s) | **Read Aloud / Stop** latest AI reply (OpenAI-compatible Edge TTS) |
 | **Home (`🏠`)** | Short press | Open / Close **App Switcher HUD** |
-| **Mute (`🔇`)** | Short press | **Global Cancel / Back / Stop AI Generation / Stop TTS** |
-| **Mute (`🔇`)** | Long press (~0.75s) | Toggle **macOS System Mute** |
+| **Back (`←`)** | Short press | **Global Back / Cancel / Close HUD / Stop AI Generation / Close Gemini Settings / Safari Back** |
+| **Mute (`🔇`)** | Short press | **Audio Control**: **Stop TTS** if speaking, otherwise toggle **macOS System Mute** |
 | **Input (`↘`)** | Short press | Open **AI Usage/Quota** (in AI apps) or **Safari Action Menu** (in Safari) |
 | **Volume +/-** | Press / Hold | Adjust macOS system volume |
 
@@ -111,29 +111,29 @@ Then install it in **System Settings → General → Device Management (Profiles
 - **`◀`**: Open recent conversation list / search
 - **`▶`**: Open bottom **AI Quick Action Menu** (Switch Chat, New Chat, Task/Chat toggle, Add Folder, Model/Thinking, Add Attachment, Stop Generation)
 - **`OK`**: Focus input box and send (`Return`)
-- **`Mute` (short)**: Stop generation if streaming, otherwise `Esc` and refocus input box
+- **`Back`**: Stop generation if streaming, otherwise `Esc` and refocus input box
 
 #### 2. App Switcher HUD (`Home 🏠`)
 - **`◀ / ▶`**: Select app
 - **`▲ / ▼`**: Cycle multiple windows of the selected app
 - **`OK`**: Switch to selected app/window
-- **`Mute` / `Home`**: Close
+- **`Back` / `Home`**: Close
 
 #### 3. Safari Dedicated Mode
 - **Normal Browsing**:
   - **`▲ / ▼`**: Smooth scroll page (hold to continuous scroll)
-  - **`◀ / ▶`**: Browser Back (`⌘[`) / Forward (`⌘]`)
+  - **`◀ / ▶` / `Back`**: Browser Back (`⌘[`) / Forward (`⌘]`)
   - **`OK`**: Enter **Vim-Style Link Selection Mode** (scans clickable links across the page, starting at the first link in the current viewport)
   - **`Input`**: Open **Safari Quick Menu** (Switch Tab, Reload, Reader Mode, Scroll to Top, Close Tab, Reopen Tab)
 - **Link Selection Mode**:
   - **`▲ / ▼`**: Step previous / next link (`±1`), auto-scrolling when nearing viewport edges
   - **`◀ / ▶`**: Fast-jump backward / forward **5 links** (`±5`) with automatic viewport scrolling & dynamic DOM refresh
   - **`OK`**: Click highlighted link
-  - **`Mute` (short)**: Exit link selection
+  - **`Back`**: Exit link selection
 
 #### 4. WeChat Dedicated Mode
 - **Conversation List**: `▲ / ▼` switch chats, `◀` search (`⌘F`), `OK` / `▶` enter chat input
-- **Chat Input**: `▲ / ▼` scroll messages, short-press `Power` voice input, `OK` send, `Mute` / `◀` return to conversation list
+- **Chat Input**: `▲ / ▼` scroll messages, short-press `Power` voice input, `OK` send, `Back` / `◀` return to conversation list
 
 ---
 

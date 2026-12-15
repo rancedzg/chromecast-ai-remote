@@ -25,7 +25,7 @@ final class BTLERemoteMonitor {
 
     private let doubleTapEnabledButtons: Set<RemoteButton> = [.youtube, .netflix]
     private let repeatableButtons: Set<RemoteButton> = [.volumeUp, .volumeDown, .up, .down]
-    private let longPressButtons: Set<RemoteButton> = [.power, .mute, .back, .home]
+    private let longPressButtons: Set<RemoteButton> = [.power, .home]
 
     private let regex = try! NSRegularExpression(
         pattern: #"Updated input report for ID #1:\s*\{length\s*=\s*\d+,\s*bytes\s*=\s*0x([0-9a-fA-F]+)\}"#

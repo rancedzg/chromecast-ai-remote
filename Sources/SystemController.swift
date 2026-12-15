@@ -160,9 +160,10 @@ final class SystemController {
 
     // MARK: - App Activation & Switcher List
     static func activateApp(bundleID: String) -> Bool {
-        if let running = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).first {
-            running.unhide()
-            return running.activate(options: [.activateAllWindows])
+        let matches = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID)
+        if let running = matches.first(where: { $0.activationPolicy == .regular && !$0.isTerminated }) ?? matches.first {
+            focusApp(running, windowIndex: 0)
+            return true
         }
         if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) {
             let config = NSWorkspace.OpenConfiguration()
@@ -175,6 +176,71 @@ final class SystemController {
 
     static func frontmostBundleID() -> String? {
         NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+    }
+
+    /// Ensures the mouse cursor is inside the frontmost app's main/focused window so scroll wheel
+    /// events always target the active app rather than whatever window the cursor was left over.
+    static func ensureCursorInsideFrontmostWindow() {
+        guard AXIsProcessTrusted(),
+              let app = NSWorkspace.shared.frontmostApplication,
+              let win = primaryWindow(for: app, windowIndex: 0),
+              let frame = windowFrame(win) else { return }
+
+        if let loc = CGEvent(source: nil)?.location, frame.contains(loc) {
+            return
+        }
+        moveCursorToWindowCenter(frame)
+    }
+
+    private static func windowFrame(_ win: AXUIElement) -> CGRect? {
+        var posRef: CFTypeRef?
+        var sizeRef: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(win, kAXPositionAttribute as CFString, &posRef) == .success,
+              AXUIElementCopyAttributeValue(win, kAXSizeAttribute as CFString, &sizeRef) == .success,
+              let pv = posRef, let sv = sizeRef else {
+            return nil
+        }
+        var pt = CGPoint.zero
+        var sz = CGSize.zero
+        AXValueGetValue(pv as! AXValue, .cgPoint, &pt)
+        AXValueGetValue(sv as! AXValue, .cgSize, &sz)
+        guard sz.width > 100 && sz.height > 100 else { return nil }
+        return CGRect(origin: pt, size: sz)
+    }
+
+    private static func primaryWindow(for app: NSRunningApplication, windowIndex: Int) -> AXUIElement? {
+        let axApp = AXUIElementCreateApplication(app.processIdentifier)
+        var winsRef: CFTypeRef?
+        let wins = (AXUIElementCopyAttributeValue(axApp, kAXWindowsAttribute as CFString, &winsRef) == .success)
+            ? (winsRef as? [AXUIElement] ?? [])
+            : []
+
+        if windowIndex > 0, windowIndex < wins.count {
+            return wins[windowIndex]
+        }
+
+        // For index 0, prefer focused/main window if it has a valid visible frame, else first large window
+        for attr in [kAXFocusedWindowAttribute, kAXMainWindowAttribute] {
+            var ref: CFTypeRef?
+            if AXUIElementCopyAttributeValue(axApp, attr as CFString, &ref) == .success,
+               let w = ref {
+                let win = w as! AXUIElement
+                if windowFrame(win) != nil {
+                    return win
+                }
+            }
+        }
+        if let firstValid = wins.first(where: { windowFrame($0) != nil }) {
+            return firstValid
+        }
+        return wins.first
+    }
+
+    private static func moveCursorToWindowCenter(_ frame: CGRect) {
+        let center = CGPoint(x: frame.minX + frame.width * 0.55, y: frame.minY + frame.height * 0.5)
+        if let move = CGEvent(mouseEventSource: nil, mouseType: .mouseMoved, mouseCursorPosition: center, mouseButton: .left) {
+            move.post(tap: .cghidEventTap)
+        }
     }
 
     static func runningSwitcherApps() -> [SwitcherAppItem] {
@@ -234,27 +300,14 @@ final class SystemController {
         app.activate(options: [.activateAllWindows])
         guard AXIsProcessTrusted(), windowIndex >= 0 else { return }
         let axApp = AXUIElementCreateApplication(app.processIdentifier)
-        var winsRef: CFTypeRef?
-        if AXUIElementCopyAttributeValue(axApp, kAXWindowsAttribute as CFString, &winsRef) == .success,
-           let wins = winsRef as? [AXUIElement],
-           windowIndex < wins.count {
-            let win = wins[windowIndex]
+        AXUIElementSetAttributeValue(axApp, kAXFrontmostAttribute as CFString, kCFBooleanTrue)
+        if let win = primaryWindow(for: app, windowIndex: windowIndex) {
             AXUIElementPerformAction(win, kAXRaiseAction as CFString)
             AXUIElementSetAttributeValue(win, kAXMainAttribute as CFString, kCFBooleanTrue)
+            AXUIElementSetAttributeValue(win, kAXFocusedAttribute as CFString, kCFBooleanTrue)
             // Move mouse cursor to the center of the focused window so scroll wheel always scrolls THIS app
-            var posRef: CFTypeRef?; var sizeRef: CFTypeRef?
-            if AXUIElementCopyAttributeValue(win, kAXPositionAttribute as CFString, &posRef) == .success,
-               AXUIElementCopyAttributeValue(win, kAXSizeAttribute as CFString, &sizeRef) == .success,
-               let pv = posRef, let sv = sizeRef {
-                var pt = CGPoint.zero; var sz = CGSize.zero
-                AXValueGetValue(pv as! AXValue, .cgPoint, &pt)
-                AXValueGetValue(sv as! AXValue, .cgSize, &sz)
-                if sz.width > 100 && sz.height > 100 {
-                    let center = CGPoint(x: pt.x + sz.width / 2, y: pt.y + sz.height / 2)
-                    if let move = CGEvent(mouseEventSource: nil, mouseType: .mouseMoved, mouseCursorPosition: center, mouseButton: .left) {
-                        move.post(tap: .cghidEventTap)
-                    }
-                }
+            if let frame = windowFrame(win) {
+                moveCursorToWindowCenter(frame)
             }
         }
     }
