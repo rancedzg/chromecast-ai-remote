@@ -1,5 +1,7 @@
 # Chromecast AI Remote for macOS
 
+**English** | [简体中文](README.zh-CN.md)
+
 A lightweight, native macOS menu-bar app (**`ChromecastAIRemote.app`**) that turns a **Google Chromecast with Google TV Voice Remote (G9N9N, firmware `26.6`)** into a dedicated hands-free controller for AI desktop apps (**Gemini**, **Antigravity**), **Safari**, **WeChat**, and macOS window switching.
 
 Built with pure Swift + AppKit + CoreBluetooth + Accessibility APIs — **no full Xcode IDE required** (compiles directly with Xcode Command Line Tools via `swiftc`).
