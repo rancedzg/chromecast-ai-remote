@@ -226,33 +226,58 @@ final class SafariAutomation {
     }
 
     // MARK: - Tabs & Page Actions
-    static func fetchTabs() -> (titles: [String], activeIndex: Int) {
+    static func fetchTabs() -> (titles: [String], activeIndex: Int, permissionDenied: Bool) {
         let script = """
         tell application "Safari"
             if (count of windows) = 0 then return ""
-            set w to front window
+            set w to missing value
+            repeat with win in windows
+                try
+                    if (count of tabs of win) > 0 then
+                        set w to win
+                        exit repeat
+                    end if
+                end try
+            end repeat
+            if w is missing value then return ""
             set curIdx to index of current tab of w
             set out to (curIdx as string)
             repeat with t in tabs of w
-                set out to out & "\n" & (name of t)
+                set tabName to ""
+                try
+                    set tabName to name of t
+                end try
+                if tabName is "" then set tabName to "未命名标签页"
+                set out to out & linefeed & tabName
             end repeat
             return out
         end tell
         """
-        guard let raw = runAppleScript(script).output, !raw.isEmpty else { return ([], 0) }
+        let (output, err) = runAppleScript(script)
+        if output == nil {
+            let denied = err.contains("-1743") || err.localizedCaseInsensitiveContains("not authorized") || err.contains("不允许")
+            return ([], 0, denied)
+        }
+        guard let raw = output, !raw.isEmpty else { return ([], 0, false) }
         let lines = raw.components(separatedBy: "\n")
-        guard let first = lines.first, let curIdx1Based = Int(first) else { return ([], 0) }
+        guard let first = lines.first, let curIdx1Based = Int(first) else { return ([], 0, false) }
         let titles = Array(lines.dropFirst())
-        return (titles, max(0, curIdx1Based - 1))
+        return (titles, max(0, curIdx1Based - 1), false)
     }
 
     static func selectTab(index: Int) {
         let idx1 = index + 1
         let script = """
         tell application "Safari"
-            if (count of windows) > 0 then
-                set current tab of front window to tab \(idx1) of front window
-            end if
+            repeat with win in windows
+                try
+                    if (count of tabs of win) >= \(idx1) then
+                        set current tab of win to tab \(idx1) of win
+                        set index of win to 1
+                        exit repeat
+                    end if
+                end try
+            end repeat
         end tell
         """
         runAppleScript(script)

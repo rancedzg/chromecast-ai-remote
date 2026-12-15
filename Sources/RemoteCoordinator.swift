@@ -886,9 +886,14 @@ final class RemoteCoordinator {
 
     private func openSafariTabPicker() {
         DispatchQueue.global(qos: .userInteractive).async { [weak self] in
-            let (titles, activeIdx) = SafariAutomation.fetchTabs()
+            let (titles, activeIdx, permissionDenied) = SafariAutomation.fetchTabs()
             DispatchQueue.main.async {
                 guard let self = self else { return }
+                if permissionDenied {
+                    self.mode = .normal
+                    self.toastHUD.show("请在「系统设置 → 自动化」允许控制 Safari", symbol: "lock.shield.fill", duration: 3.0)
+                    return
+                }
                 guard !titles.isEmpty else {
                     self.mode = .normal
                     self.toastHUD.show("未检测到打开的 Safari 标签页", symbol: "exclamationmark.triangle")
