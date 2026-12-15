@@ -39,6 +39,13 @@ cat > "$APP_BUNDLE/Contents/Info.plist" << 'EOF'
     <string>用于连接 Chromecast 遥控器的 BLE 通道。</string>
     <key>NSAppleEventsUsageDescription</key>
     <string>用于在 Safari 浏览器中实现 Vim 式链接高亮选择与标签页切换。</string>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>用于连接局域网内自建的 OpenAI 兼容 Edge TTS 朗读服务。</string>
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsLocalNetworking</key>
+        <true/>
+    </dict>
 </dict>
 </plist>
 EOF

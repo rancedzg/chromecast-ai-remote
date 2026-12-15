@@ -83,6 +83,7 @@ profiles/BluetoothLogging.mobileconfig
 1. **辅助功能** *(必需)*：**系统设置 → 隐私与安全性 → 辅助功能** → 勾选 `Chromecast AI Remote`。
 2. **自动化** *(Safari 链接选择与标签页切换)*：首次在 Safari 中使用时允许 `Chromecast AI Remote` 控制 **Safari**（或在 **隐私与安全性 → 自动化** 中开启）。
 3. **蓝牙** *(可选，用于 ATVV 通道)*：在 **隐私与安全性 → 蓝牙** 中允许。
+4. **本地网络** *(可选，使用局域网内自建的 Edge TTS 服务时需要)*：在 **隐私与安全性 → 本地网络** 中允许 `Chromecast AI Remote` 访问局域网。
 
 ---
 

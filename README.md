@@ -83,6 +83,7 @@ Then install it in **System Settings → General → Device Management (Profiles
 1. **Accessibility** *(required)*: **System Settings → Privacy & Security → Accessibility** → enable `Chromecast AI Remote`.
 2. **Automation** *(for Safari link & tab navigation)*: allow `Chromecast AI Remote` to control **Safari** when prompted (or in **Privacy & Security → Automation**).
 3. **Bluetooth** *(optional, for ATVV channel)*: allow in **Privacy & Security → Bluetooth**.
+4. **Local Network** *(optional, if your Edge TTS server runs on another device on your LAN)*: allow `Chromecast AI Remote` in **Privacy & Security → Local Network**.
 
 ---
 
