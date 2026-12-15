@@ -38,16 +38,27 @@ Most Chromecast remote setups on macOS rely on **generic key-remapping tools** (
 
 ## 📋 Requirements
 
-- **macOS 13.0+**
-- **Xcode Command Line Tools** (`xcode-select --install`) — full Xcode is **not** required
+- **macOS 13.0+** (Apple Silicon for the prebuilt Release `.app`; source builds work on any supported Mac)
+- **Xcode Command Line Tools** (`xcode-select --install`) — only needed if building from source; full Xcode is **not** required
 - **Chromecast with Google TV Remote (G9N9N)** paired to your Mac via Bluetooth
+- **Target apps** *(optional)*: Core features (App Switcher HUD, Safari Vim-style navigation, WeChat mode, volume & scrolling) work out of the box. AI-specific features require the **Gemini** and/or **Antigravity** desktop apps.
+- **Voice input shortcut** *(optional)*: Short-pressing **Power** simulates **double-tap Left Option** — configure Gemini, macOS Dictation, or your preferred voice tool to listen for double-tap Left Option.
 
 ---
 
 ## 🚀 Quick Start
 
-### 1. Clone & Build
+### 1. Download Release or Build from Source
 
+**Option A — Download prebuilt app (Apple Silicon)**
+1. Download `ChromecastAIRemote-v1.0.0-macos.zip` from [Releases](https://github.com/rancedzg/chromecast-ai-remote/releases) and unzip it.
+2. Since the release build is ad-hoc signed (not notarized), remove the macOS quarantine attribute once before opening:
+   ```bash
+   xattr -dr com.apple.quarantine ChromecastAIRemote.app
+   open ChromecastAIRemote.app
+   ```
+
+**Option B — Build from source**
 ```bash
 git clone https://github.com/rancedzg/chromecast-ai-remote.git
 cd chromecast-ai-remote

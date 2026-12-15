@@ -36,18 +36,29 @@
 
 ---
 
-## 📋 环境要求
+## 📋 环境要求与前置说明
 
-- **macOS 13.0+**
-- **Xcode Command Line Tools**（`xcode-select --install`）——**无需安装完整版 Xcode**
+- **macOS 13.0+**（Release 预编译包适用于 Apple Silicon 芯片；自行编译支持任意 Mac）
+- **Xcode Command Line Tools**（`xcode-select --install`）——仅自行编译源码时需要，**无需安装完整版 Xcode**
 - 已通过蓝牙配对到 Mac 的 **Chromecast with Google TV 遥控器（G9N9N）**
+- **目标应用** *(可选)*：应用切换器 HUD、Safari 专属模式、微信专属模式、系统音量与滚动开箱即用；AI 专属控制需安装 **Gemini** 和/或 **Antigravity** 桌面客户端
+- **语音输入快捷键** *(可选)*：短按 **电源键** 本质是模拟 **双击左 Option**，请在 Gemini、系统听写或其他语音输入工具中启用「双击左 Option」触发语音输入
 
 ---
 
 ## 🚀 快速开始
 
-### 1. 克隆并编译
+### 1. 直接下载成品或从源码编译
 
+**方式 A — 直接下载预编译 `.app`（Apple Silicon）**
+1. 前往 [Releases](https://github.com/rancedzg/chromecast-ai-remote/releases) 下载 `ChromecastAIRemote-v1.0.0-macos.zip` 并解压。
+2. 由于预编译包为本地 ad-hoc 签名（未经 Apple 公证），首次打开前需解除 macOS 隔离属性：
+   ```bash
+   xattr -dr com.apple.quarantine ChromecastAIRemote.app
+   open ChromecastAIRemote.app
+   ```
+
+**方式 B — 从源码自行编译**
 ```bash
 git clone https://github.com/rancedzg/chromecast-ai-remote.git
 cd chromecast-ai-remote
