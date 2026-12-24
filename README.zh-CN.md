@@ -51,7 +51,7 @@
 ### 1. 直接下载成品或从源码编译
 
 **方式 A — 直接下载预编译 `.app`（Apple Silicon）**
-1. 前往 [Releases](https://github.com/rancedzg/chromecast-ai-remote/releases) 下载 `ChromecastAIRemote-v1.0.0-macos.zip` 并解压。
+1. 前往 [Releases](https://github.com/rancedzg/chromecast-ai-remote/releases) 下载 `ChromecastAIRemote-v1.1.0-macos.zip` 并解压。
 2. 由于预编译包为本地 ad-hoc 签名（未经 Apple 公证），首次打开前需解除 macOS 隔离属性：
    ```bash
    xattr -dr com.apple.quarantine ChromecastAIRemote.app

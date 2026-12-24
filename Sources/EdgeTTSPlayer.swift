@@ -258,10 +258,12 @@ final class EdgeTTSPlayer {
             text = urlRegex.stringByReplacingMatches(in: text, range: NSRange(text.startIndex..., in: text), withTemplate: "")
         }
 
-        // Filter out Antigravity work/thought summary lines ("Worked for 24s", "Ran command, edited file", "Edited ...", "1 file changed +2 -2", "Review")
+        // Filter out Antigravity work/thought summary lines ("Worked for 24s", "已工作 56s", "Ran command, edited file", "Edited ...", "1 file changed +2 -2", "Review", "审查")
         let dropLinePatterns = [
             #"^\s*Worked for\s+\d+"#,
             #"^\s*Thought for\s+\d+"#,
+            #"^\s*已工作\s*\d+"#,
+            #"^\s*已思考\s*\d+"#,
             #"^\s*Ran\s+"#,
             #"^\s*Edited\s+"#,
             #"^\s*Created\s+"#,
@@ -270,7 +272,9 @@ final class EdgeTTSPlayer {
             #"^\s*Searched\s+"#,
             #"^\s*\d+\s+files?\s+changed\b"#,
             #"^\s*Review\s*$"#,
+            #"^\s*审查\s*$"#,
             #"^\s*just now\s*$"#,
+            #"^\s*刚刚\s*$"#,
             #"^\s*[+\-]\d+\s+[+\-]\d+\s*$"#
         ]
         let compiledDrops = dropLinePatterns.compactMap { try? NSRegularExpression(pattern: $0, options: [.caseInsensitive]) }

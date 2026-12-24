@@ -51,7 +51,7 @@ Most Chromecast remote setups on macOS rely on **generic key-remapping tools** (
 ### 1. Download Release or Build from Source
 
 **Option A — Download prebuilt app (Apple Silicon)**
-1. Download `ChromecastAIRemote-v1.0.0-macos.zip` from [Releases](https://github.com/rancedzg/chromecast-ai-remote/releases) and unzip it.
+1. Download `ChromecastAIRemote-v1.1.0-macos.zip` from [Releases](https://github.com/rancedzg/chromecast-ai-remote/releases) and unzip it.
 2. Since the release build is ad-hoc signed (not notarized), remove the macOS quarantine attribute once before opening:
    ```bash
    xattr -dr com.apple.quarantine ChromecastAIRemote.app

@@ -143,8 +143,9 @@ final class AIAppAutomation {
                 id == "tab_stop_model_selector" || desc.contains("选择模型")
             }
         case .antigravity:
-            found = findElement(in: win, maxDepth: 36, reverseOrder: true) { role, _, desc, _ in
-                (role == "AXPopUpButton" || role == "AXButton") && desc.hasPrefix("Select model")
+            found = findElement(in: win, maxDepth: 42, reverseOrder: true) { role, _, desc, _ in
+                (role == "AXPopUpButton" || role == "AXButton") &&
+                (desc.hasPrefix("Select model") || desc.hasPrefix("选择模型"))
             }
         }
         storeCache(key: key, element: found)
@@ -162,8 +163,9 @@ final class AIAppAutomation {
                 role == "AXButton" && (desc == "附加" || desc.localizedCaseInsensitiveContains("attach"))
             }
         case .antigravity:
-            found = findElement(in: win, maxDepth: 36, reverseOrder: true) { role, _, desc, _ in
-                (role == "AXPopUpButton" || role == "AXButton") && desc == "Add Context"
+            found = findElement(in: win, maxDepth: 42, reverseOrder: true) { role, _, desc, _ in
+                (role == "AXPopUpButton" || role == "AXButton") &&
+                (desc == "Add Context" || desc == "添加上下文")
             }
         }
         storeCache(key: key, element: found)
@@ -174,7 +176,7 @@ final class AIAppAutomation {
         let key = "\(target.rawValue).input"
         if let cached = cachedElement(key: key) { return cached }
         guard let win = mainWindow(of: target) else { return nil }
-        let found = findElement(in: win, maxDepth: 36, reverseOrder: target == .antigravity) { role, _, desc, _ in
+        let found = findElement(in: win, maxDepth: 42, reverseOrder: target == .antigravity) { role, _, desc, _ in
             role == "AXTextArea" && (desc.contains("Gemini") || desc == "Message input" || desc.contains("输入"))
         }
         storeCache(key: key, element: found)
@@ -257,11 +259,13 @@ final class AIAppAutomation {
             SystemController.sendKey(CGKeyCode(kVK_ANSI_O), modifiers: [.maskCommand, .maskShift])
         case .antigravity:
             if let win = mainWindow(of: .antigravity),
-               let btn = findElement(in: win, reverseOrder: false, matching: { role, title, desc, _ in
+               let btn = findElement(in: win, maxDepth: 42, reverseOrder: false, matching: { role, title, desc, _ in
                    role == "AXButton" && (desc.localizedCaseInsensitiveContains("new conversation") ||
                                           title.localizedCaseInsensitiveContains("new conversation") ||
                                           desc.localizedCaseInsensitiveContains("new chat") ||
-                                          title.localizedCaseInsensitiveContains("new chat"))
+                                          title.localizedCaseInsensitiveContains("new chat") ||
+                                          desc.contains("新对话") || title.contains("新对话") ||
+                                          desc.contains("新建对话") || title.contains("新建对话"))
                }) {
                 if pressElement(btn) { return }
             }
@@ -278,9 +282,11 @@ final class AIAppAutomation {
         let key = "\(target.rawValue).usage"
         if let cached = cachedElement(key: key) { return cached }
         guard let win = mainWindow(of: .antigravity) else { return nil }
-        let found = findElement(in: win, maxDepth: 36, reverseOrder: true) { role, _, desc, _ in
+        let found = findElement(in: win, maxDepth: 42, reverseOrder: true) { role, _, desc, _ in
             (role == "AXPopUpButton" || role == "AXButton") &&
-            (desc.localizedCaseInsensitiveContains("context window") || desc.contains("用量"))
+            (desc.localizedCaseInsensitiveContains("context window") ||
+             desc.contains("上下文窗口") ||
+             desc.contains("用量"))
         }
         storeCache(key: key, element: found)
         return found
@@ -590,7 +596,7 @@ final class AIAppAutomation {
         var matches: [(el: AXUIElement, y: CGFloat)] = []
         var stack: [(AXUIElement, Int)] = [(win, 0)]
         var visited = 0
-        let maxDepth = (target == .antigravity) ? 36 : 18
+        let maxDepth = (target == .antigravity) ? 42 : 18
 
         while !stack.isEmpty && visited < 3000 {
             let (el, depth) = stack.removeLast()
@@ -669,8 +675,11 @@ final class AIAppAutomation {
             }
             return false
         case .antigravity:
-            if let btn = findElement(in: win, reverseOrder: true, matching: { role, _, desc, _ in
-                role == "AXButton" && (desc.hasPrefix("Cancel") || desc.localizedCaseInsensitiveContains("stop"))
+            if let btn = findElement(in: win, maxDepth: 42, reverseOrder: true, matching: { role, _, desc, _ in
+                role == "AXButton" && (desc.hasPrefix("Cancel") ||
+                                       desc.localizedCaseInsensitiveContains("stop") ||
+                                       desc.hasPrefix("取消") ||
+                                       desc.contains("停止"))
             }) {
                 return pressElement(btn)
             }
@@ -688,13 +697,13 @@ final class AIAppAutomation {
             SystemController.sendKey(CGKeyCode(kVK_ANSI_S), modifiers: [.maskCommand, .maskControl])
             return true
         case .antigravity:
-            if let btn = findElement(in: win, maxDepth: 20, reverseOrder: false, matching: { role, _, desc, _ in
-                role == "AXButton" && desc == "Search Conversations"
+            if let btn = findElement(in: win, maxDepth: 24, reverseOrder: false, matching: { role, _, desc, _ in
+                role == "AXButton" && (desc == "Search Conversations" || desc == "搜索对话")
             }) {
                 return pressElement(btn)
             }
-            if let btn = findElement(in: win, maxDepth: 20, reverseOrder: false, matching: { role, _, desc, _ in
-                role == "AXButton" && desc == "Toggle Sidebar"
+            if let btn = findElement(in: win, maxDepth: 24, reverseOrder: false, matching: { role, _, desc, _ in
+                role == "AXButton" && (desc == "Toggle Sidebar" || desc == "显示/隐藏边栏" || desc == "显示/隐藏侧边栏")
             }) {
                 return pressElement(btn)
             }
